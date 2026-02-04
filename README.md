@@ -1,98 +1,101 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# TynpuAllocations Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Este es el backend para la aplicación de gestión de asignaciones de Tynpu, construido con **NestJS** siguiendo principios de **Arquitectura Hexagonal (Clean Architecture)**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## 🚀 Tecnologías
 
-## Description
+*   **Framework:** NestJS
+*   **Lenguaje:** TypeScript
+*   **Base de Datos:** PostgreSQL
+*   **ORM:** TypeORM
+*   **Arquitectura:** Ports & Adapters (Domain, Application, Infrastructure)
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## 📋 Características Implementadas
 
-## Project setup
+### 1. Gestión de Recursos (CRUD)
+*   **Consultores:** Crear, listar, editar y eliminar consultores.
+*   **Proyectos:** Crear, listar, editar y eliminar proyectos.
+*   **Asignaciones:** Asignar consultores a proyectos en rangos de fechas específicos.
 
-```bash
-$ npm install
+### 2. Reglas de Negocio (Domain Logic)
+*   **Validación de Fechas:** No se permite crear una asignación donde la fecha de inicio sea posterior a la de fin.
+*   **Prevención de Solapamiento:** El sistema valida automáticamente que un consultor no tenga asignaciones que se crucen en el tiempo (mismo día y horas superpuestas).
+*   **Manejo de Errores:** Los errores de dominio se capturan y se transforman en respuestas HTTP legibles (400 Bad Request) para el frontend.
+
+### 3. Persistencia Avanzada
+*   **PostgreSQL:** Migración completa de persistencia en memoria a base de datos relacional.
+*   **UUIDs:** Uso de identificadores únicos universales (`gen_random_uuid()`) generados automáticamente por la base de datos.
+*   **Timestamps:** Las asignaciones guardan fecha y hora exacta (`timestamp`) para permitir turnos múltiples en un mismo día.
+*   **Paginación:** Endpoints optimizados con `limit` y `offset` para soportar Infinite Scroll en el frontend.
+
+## 🏛️ Arquitectura
+
+El proyecto está estructurado en capas para desacoplar la lógica de negocio de la infraestructura:
+
+```
+src/
+├── application/       # Casos de uso de la aplicación (Service Layer)
+│   └── create-allocation.service.ts
+├── domain/            # Reglas de negocio puras
+│   ├── model/         # Entidades de dominio (Allocation, Consultant, Project)
+│   └── ports/         # Interfaces de repositorios (Hexagon boundaries)
+├── infrastructure/    # Implementación técnica
+│   ├── controllers/   # Controladores REST API
+│   └── persistence/   # Implementación de repositorios (TypeORM)
+│       └── typeorm/
+│           ├── entities/      # Entidades de BD
+│           └── repositories/  # Adaptadores de BD
+└── app.module.ts      # Configuración e Inyección de Dependencias
 ```
 
-## Compile and run the project
+## 🛠️ Configuración y Ejecución
 
+### Prerrequisitos
+*   Node.js
+*   PostgreSQL (Local o Docker)
+
+### 1. Instalación
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm install
 ```
 
-## Run tests
+### 2. Configuración de Base de Datos
+Asegúrate de que tu instancia de Postgres esté corriendo y ajusta las credenciales en `src/app.module.ts`:
 
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+```typescript
+TypeOrmModule.forRoot({
+  type: 'postgres',
+  host: 'localhost',
+  username: 'postgres',
+  password: 'tu_password',
+  database: 'tynpudb',
+  entities: [...],
+  synchronize: true, // Auto-creación de tablas (Solo Desarrollo)
+})
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
+### 3. Ejecutar
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+# Modo desarrollo con recarga automática
+npm run start:dev
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+## 📡 API Endpoints
 
-## Resources
+### Projects
+*   `GET /projects?limit=10&offset=0` - Listar proyectos (paginado)
+*   `POST /projects` - Crear proyecto
+*   `PUT /projects/:id` - Actualizar proyecto
+*   `DELETE /projects/:id` - Eliminar proyecto
 
-Check out a few resources that may come in handy when working with NestJS:
+### Consultants
+*   `GET /consultants?limit=10&offset=0` - Listar consultores (paginado)
+*   `POST /consultants` - Crear consultor
+*   `PUT /consultants/:id` - Actualizar consultor
+*   `DELETE /consultants/:id` - Eliminar consultor
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+### Allocations
+*   `GET /allocations` - Listar todas las asignaciones
+*   `POST /allocations` - Crear asignación (valida solapamientos)
+*   `PUT /allocations/:id` - Editar asignación
+*   `DELETE /allocations/:id` - Eliminar asignación
